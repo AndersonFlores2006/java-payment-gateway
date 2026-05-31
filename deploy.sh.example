@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+PROJECT="intrepid-period-461115-b6"
+SERVICE="payment-gateway"
+REGION="us-east1"
+DATABASE_URL="jdbc:postgresql://host:5432/db?sslmode=require"
+DATABASE_USER="user"
+DATABASE_PASSWORD="pass"
+IMAGE="us-east1-docker.pkg.dev/$PROJECT/cloud-run-source-deploy/$SERVICE:latest"
+
+echo "=== Desplegando $SERVICE en Cloud Run ==="
+
+gcloud config set project "$PROJECT" --quiet
+
+cp Containerfile Dockerfile
+gcloud builds submit --tag "$IMAGE" .
+
+gcloud run deploy "$SERVICE" \
+  --image="$IMAGE" \
+  --region="$REGION" \
+  --memory=512Mi \
+  --cpu=1 \
+  --min-instances=0 \
+  --max-instances=1 \
+  --concurrency=80 \
+  --allow-unauthenticated \
+  --timeout=600 \
+  --set-env-vars="DATABASE_URL=$DATABASE_URL,DATABASE_USER=$DATABASE_USER,DATABASE_PASSWORD=$DATABASE_PASSWORD"
+
+rm -f Dockerfile
+
+echo "=== URL: https://$SERVICE-278833805240.$REGION.run.app ==="

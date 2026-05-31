@@ -1,0 +1,11 @@
+.env
+.idea/
+*.iml
+target/
+*.class
+*.jar
+*.war
+*.log
+*.DS_Store
+deploy.sh
+
